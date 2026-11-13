@@ -4,24 +4,23 @@
 int calculateScore(int score, int total_question)
 {
  int percentage;
- total_question = 5;
 
  percentage = (score * 100) / total_question;
 
- printf("\n Your Score is: %d/%d", score, total_question);
- printf("\n Your Percentage is: %d%%", percentage);
+ printf("\n\n Your Score is: %d/%d", score, total_question);
+ printf("\n\n Your Percentage is: %d%%", percentage);
 
  if(percentage >= 80)
  {
-    printf("\n Excellent Work!");
+    printf("\n\n Excellent Work!");
  }
  else if(percentage >= 50)
  {
-    printf("\n Good job, you can score better if you practice some more");
+    printf("\n\n Good job, you can score better if you practice some more");
  }
  else
  {
-    printf("\n You need more practice");
+    printf("\n\n You need more practice");
  }
  
  return percentage;
@@ -30,37 +29,23 @@ int calculateScore(int score, int total_question)
 
 void SaveResult(char name[], int subject, int score, int percentage)
 {
-FILE *file;
-file =  fopen("results.txt", "a");
+    FILE *file;
 
-if (file == NULL)
+    file = fopen("results.txt", "a");
+
+    if (file == NULL)
     {
-        printf("No previous results found.\n");
+        printf("Could not open the results file.\n");
         return;
     }
 
-fprintf(file, "\n Name: %s", name);
+    fprintf(file, "%s %d %d %d\n", name, subject, score, percentage);
+    printf("Saved: %s %d %d %d\n", name, subject, score, percentage);
 
-if (subject == 1)
-{
-    fprintf(file, "\n Subject: Maths");
-}
-else if (subject == 2)
-{
-    fprintf(file, "\n Subject: Programming Fundamentals");
-}
-else if (subject == 3)
-{
-    fprintf(file, "\n Subject: English");
-}
+    fclose(file);
 
-fprintf(file, "\n Score: %d/5", score);
-fprintf(file, "\n Percentage: %d%%", percentage);
-
-fclose(file);
-printf("\n Resultd saved successfully! \n");
+    printf("\nResults saved successfully!\n\n");
 }
-
 
 
 void view_Result()
@@ -70,12 +55,13 @@ void view_Result()
     int subject;
     int score;
     int percentage;
+    int found = 0;
 
     file = fopen("results.txt", "r");
 
     if (file == NULL)
     {
-        printf("No previous results found.\n");
+        printf("Could not open results file.\n");
         return;
     }
 
@@ -84,6 +70,8 @@ void view_Result()
     while (fscanf(file, "%49s %d %d %d",
                   name, &subject, &score, &percentage) == 4)
     {
+        found = 1;
+
         printf("\nStudent: %s\n", name);
 
         if (subject == 1)
@@ -103,9 +91,106 @@ void view_Result()
         printf("Percentage: %d%%\n", percentage);
     }
 
-    fclose(file);
+    if (found == 0)
+    {
+        printf("File opened, but no valid results were found.\n");
+    }
 
+    fclose(file);
 }
+
+
+
+
+void view_Progress()
+{
+    FILE *file;
+    char name[50];
+    int subject;
+    int score;
+    int percentage;
+    int total = 0;
+    int count = 0;
+    int highest = 0;
+    int average;
+
+    int mathsTotal = 0, mathsCount = 0;
+    int programmingTotal = 0, programmingCount = 0;
+    int englishTotal = 0, englishCount = 0;
+
+    file = fopen("results.txt", "r");
+
+    if (file == NULL)
+    {
+        printf("No previous results found.\n");
+        return;
+    }
+
+    while (fscanf(file, "%49s %d %d %d", name, &subject, &score, &percentage) == 4)
+    {
+        total = total + percentage;
+        count++;
+
+        if (subject == 1)
+    {
+        mathsTotal = mathsTotal + percentage;
+        mathsCount++;
+    }
+    else if (subject == 2)
+    {
+        programmingTotal = programmingTotal + percentage;
+        programmingCount++;
+    }
+    else if (subject == 3)
+    {
+        englishTotal = englishTotal + percentage;
+        englishCount++;
+    }
+
+        if (percentage > highest)
+        {
+            highest = percentage;
+        }
+    }
+
+    if (count > 0)
+    {
+        average = total / count;
+
+        printf("\n===== YOUR PROGRESS =====\n");
+        printf("\n\nTotal Quizzes: %d\n", count);
+        printf("\nAverage Percentage: %d%%\n", average);
+        printf("\nHighest Percentage: %d%%\n", highest);
+    }
+    else
+    {
+        printf("No results available.\n\n");
+    }
+
+
+    printf("\n===== SUBJECT-WISE PROGRESS =====\n\n\n");
+
+if (mathsCount > 0)
+{
+    printf("Maths Average: %d%%\n\n", mathsTotal / mathsCount);
+}
+
+if (programmingCount > 0)
+{
+    printf("Programming Average: %d%%\n\n",
+           programmingTotal / programmingCount);
+}
+
+if (englishCount > 0)
+{
+    printf("English Average: %d%%\n\n",
+           englishTotal / englishCount);
+}
+
+    fclose(file);
+}
+
+
 
 int main()
 {
@@ -116,8 +201,9 @@ int main()
     int right_answer;
     int total_question = 5;
     int choice;
+    int percentage;
 
-    printf("======STUDY BUDDY====== \n");
+    printf("\n======STUDY BUDDY====== \n");
     printf("\n");
     printf("Enter your name: ");
     scanf("%s", name);
@@ -128,21 +214,22 @@ int main()
 //%s is the placeholder for a string. It gets replaced by the student's entered name.
  //score = 0 means the student starts with zero points.
 
+
+
+do 
+{
  printf("1. Start new quiz\n");
  printf("2. View previous results \n");
+ printf("3. View progress\n");
+ printf("4. Exit\n");
  printf("Enter your choice:");
  scanf("%d", &choice);
+printf("\n\n");
 
- if (choice == 2)
- {
-    view_Result();
-    return 0;
- }
- else if (choice != 1)
- {
-    printf("Invalid choice! \n");
-    return 0;
- }
+if (choice == 1)
+{
+
+    score = 0; // Reset score for a new quiz
 
 printf("Choose a subject: \n");
 printf("1. Maths\n");
@@ -155,30 +242,7 @@ scanf("%d", &subject);
 if (subject == 1)
 {
    printf("\n You have chosen Maths. Let's practice some problems!\n");
-}
-else if (subject == 2)
-{
-    printf("\n You have chosen Programming Fundamentals. Let's practice some problems!\n");
-}
-else if (subject == 3)
-{
-    printf("\n You have chosen English. Let's practice some problems!\n");
-}
-else
-{
-    printf("Invalid subject choice. Please restart the program and choose a valid subject.\n");
-}
-printf("\n\n");
-//%d tells scanf() to read an integer.&subject tells it where to store that integer
-//The double equal sign == checks whether two values are equal. It does not assign a value.
-
-
-
-
-
-if (subject == 1) 
-{
- printf("========MATHS QUIZ======\n\n");
+ printf("\n\n========MATHS QUIZ======\n\n");
 
  printf("A. What does intigration generally represnet in calculus?\n");
  printf("1. Rate of change of function\n");
@@ -256,9 +320,12 @@ if (subject == 1)
     }
 
 }
+
 else if (subject == 2)
 {
-    printf("========PROGRAMMING FUNDAMENTALS QUIZ========\n\n");
+    printf("\n You have chosen Programming Fundamentals. Let's practice some problems!\n");
+
+     printf("\n\n========PROGRAMMING FUNDAMENTALS QUIZ========\n\n");
     
  printf("A. What is the purpose of an algorithm?\n");
  printf("1. To decorate program\n");
@@ -337,7 +404,8 @@ else if (subject == 2)
 }
 else if (subject == 3)
 {
-    printf("========ENGLISH QUIZ========\n\n");
+    printf("\n You have chosen English. Let's practice some problems!\n");
+     printf("\n\n========ENGLISH QUIZ========\n\n");
 
     printf("A. Neither the students nor the teacher ----- aware of the schedule change\n");
     printf("1. is\n");
@@ -414,16 +482,40 @@ else if (subject == 3)
         printf("Incorrect.\n\n");
     }
 }
-else 
+else
 {
-    printf("Invalid subject choice. Please restart the program\n and choose a valid subject.\n");
+    printf("Invalid subject choice. Please restart the program and choose a valid subject.\n");
+}
+printf("\n");
+//%d tells scanf() to read an integer.&subject tells it where to store that integer
+//The double equal sign == checks whether two values are equal. It does not assign a value.
+
+if (subject >= 1 && subject <= 3)
+{
+    percentage = calculateScore(score, total_question);
+
+    SaveResult(name, subject, score, percentage);
+}
 }
 
-     // Calling the calculateScore function
-     int percentage = calculateScore (score, total_question);
-    
-     // Calling the SaveResult function
-     SaveResult (name, subject, score, percentage);
 
-    return 0;
+else if (choice == 2)
+{
+    view_Result();
+}
+else if (choice == 3)
+{
+    view_Progress();
+}
+else if (choice == 4)
+{
+    printf("Thank you for using the program. Goodbye!\n");
+}
+else
+{
+    printf("Invalid choice! \n");
+}
+} while (choice != 4);
+
+return 0;
 }
