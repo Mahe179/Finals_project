@@ -187,6 +187,23 @@ if (englishCount > 0)
            englishTotal / englishCount);
 }
 
+printf("\n===== SUBJECTS NEEDING MORE PRACTICE =====\n\n");
+
+if (mathsCount > 0 && (mathsTotal / mathsCount) < 50)
+{
+    printf("You need more practice in Maths!\n");
+}
+
+if (programmingCount > 0 && (programmingTotal / programmingCount) < 50)
+{
+    printf("You need more practice in Programming Fundamentals!\n");
+}
+
+if (englishCount > 0 && (englishTotal / englishCount) < 50)
+{
+    printf("You need more practice in English!\n");
+}
+
     fclose(file);
 }
 
